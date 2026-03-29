@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BizPulse — Business Health Analyzer</title>
+<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0d14;
+    --surface: #111520;
+    --surface2: #181e2e;
+    --border: rgba(255,255,255,0.07);
+    --text: #e8eaf2;
+    --muted: #7a82a0;
+    --accent: #4f8dff;
+    --accent2: #a78bfa;
+    --green: #22d3a0;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --green-bg: rgba(34,211,160,0.1);
+    --yellow-bg: rgba(251,191,36,0.1);
+    --red-bg: rgba(248,113,113,0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="logo-badge"><span class="dot"></span> Business Health Engine</div>
+    <h1>BizPulse Analyzer</h1>
+    <p class="subtitle">Enter your key business metrics and get an instant health diagnosis with actionable insights.</p>
+  </header>
+
+  <!-- INPUT FORM -->
+  <div class="card">
+    <div class="card-title">
+      <div class="icon" style="background:rgba(79,141,255,0.12)">📋</div>
+      Company Details
+    </div>
+
+    <div class="form-grid">
+      <div class="field full">
+        <label>Company Name</label>
+        <input type="text" id="companyName" placeholder="e.g. Acme Corp" />
+      </div>
+
+      <div class="field">
+        <label>Industry</label>
+        <select id="industry">
+          <option value="edtech">EdTech</option>
+          <option value="food_delivery">Food Delivery</option>
+          <option value="ecommerce">ecommerce</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Annual Revenue (₹)</label>
+        <div class="input-prefix">
+          <span>₹</span>
+          <input type="number" id="revenue" placeholder="5000000" min="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Total Cost (₹)</label>
+        <div class="input-prefix">
+          <span>₹</span>
+          <input type="number" id="totalCost" placeholder="3500000" min="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>CAC — Customer Acquisition Cost (₹)</label>
+        <div class="input-prefix">
+          <span>₹</span>
+          <input type="number" id="cac" placeholder="300" min="0" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Conversion Rate</label>
+        <div class="input-suffix">
+          <span>%</span>
+          <input type="number" id="conversionRate" placeholder="4" min="0" max="100" step="0.1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Churn Rate</label>
+        <div class="input-suffix">
+          <span>%</span>
+          <input type="number" id="churnRate" placeholder="45" min="0" max="100" step="0.1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Repeat Customers</label>
+        <div class="input-suffix">
+          <span>%</span>
+          <input type="number" id="repeatCustomers" placeholder="30" min="0" max="100" step="0.1" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Cost per Unit (₹)</label>
+        <div class="input-prefix">
+          <span>₹</span>
+          <input type="number" id="costPerUnit" placeholder="120" min="0" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-analyze" onclick="analyze()">
+      <span>⚡</span> Analyze Business Health
+    </button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <!-- STATUS CARD -->
+    <div id="statusCard" class="status-card">
+      <div class="status-left">
+        <div class="status-label" id="statusLabel">Healthy ✅</div>
+        <div class="status-sublabel" id="statusSublabel">Your business fundamentals look strong.</div>
+      </div>
+      <div class="score-ring">
+        <svg width="96" height="96" viewBox="0 0 96 96">
+          <circle cx="48" cy="48" r="40" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="9"/>
+          <circle id="scoreCircle" cx="48" cy="48" r="40" fill="none" stroke="currentColor" stroke-width="9"
+            stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"
+            style="transition: stroke-dashoffset 1.2s cubic-bezier(0.4,0,0.2,1)"/>
+        </svg>
+        <div class="score-text">
+          <span id="scoreNum">—</span>
+          <span class="score-label">/ 100</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ISSUES + SUGGESTIONS -->
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">
+          <div class="icon" style="background:var(--red-bg)">⚠️</div>
+          Issues Found
+        </div>
+        <div class="list-items" id="issuesList"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <div class="icon" style="background:rgba(79,141,255,0.12)">💡</div>
+          Suggestions
+        </div>
+        <div class="list-items" id="suggestionsList"></div>
+      </div>
+    </div>
+
+    <!-- COMPARISON -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:rgba(167,139,250,0.12)">📊</div>
+        You vs. Industry Benchmark
+      </div>
+      <div id="barsSection"></div>
+      <div class="divider" style="margin:24px 0"></div>
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Your Value</th>
+            <th>Benchmark</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
+    </div>
+
+    <!-- MARGIN -->
+    <div class="card">
+      <div class="card-title">
+        <div class="icon" style="background:var(--green-bg)">💰</div>
+        Financial Summary
+      </div>
+      <div id="financialSummary" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"></div>
+    </div>
+
+  </div>
+</div>
+<script src="scripts.js"></script>
+</body>
+</html>
